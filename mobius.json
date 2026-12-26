@@ -1,0 +1,70 @@
+{
+  "id": "little-dragon",
+  "package_id": "urn:uuid:f46c14a2-95d2-4bc3-b010-41de70e73cde",
+  "name": "Möbius dragon",
+  "version": "0.3.2",
+  "description": "A small, dark, friendly dragon that keeps you company while you write a new chat.",
+  "license": "MIT",
+  "entry": "index.jsx",
+  "icon": "icon.png",
+  "offline_capable": false,
+  "permissions": {},
+  "capabilities": {
+    "chat.draft.read": {
+      "version": 1
+    }
+  },
+  "source_files": [
+    "Dragon.jsx",
+    "Meadow.jsx",
+    "settings.js",
+    "dragon/dragonArt.js",
+    "dragon/dragonBody.js",
+    "dragon/dragonEffects.js",
+    "dragon/dragonHead.js",
+    "dragon/dragonMind.js",
+    "dragon/dragonPalette.js",
+    "dragon/dragonShapes.js",
+    "dragon/dragonStage.js"
+  ],
+  "contributes": {
+    "components": [
+      {
+        "id": "dragon",
+        "title": "Möbius dragon",
+        "in": [
+          "new-chat"
+        ]
+      }
+    ]
+  },
+  "store": {
+    "tagline": "A small, friendly dragon that keeps you company while you write",
+    "description": "Start writing a new chat and a small dark dragon comes out of the Möbius logo. It sits by the message box, reacts to what you write, breathes purple fire, naps when you stop and flies off when you send.\n\nOpen the app to play with it on its own page, or to switch off its visits to new chats.\n\nTo react to your words, it asks to read what you type in a new chat's first message while you write it. It does not save or send those words anywhere. Without that permission it still comes out, but only knows that you are writing.\n\nNeeds a Möbius version newer than v0.0.4, which lets apps draw over a new chat.",
+    "screenshots": [
+      {
+        "src": "static/store/fire.webp",
+        "alt": "A new chat with the dragon breathing purple fire at the Möbius logo, which is burning.",
+        "label": "It plays with the logo"
+      },
+      {
+        "src": "static/store/perched.webp",
+        "alt": "The dragon sitting on the message box of a new chat while a message about a quiet weekend is written.",
+        "label": "Company while you write"
+      },
+      {
+        "src": "static/store/home.webp",
+        "alt": "The app's own page with the switch for new chats, five buttons to say something to the dragon, and the dragon flying around the burning logo.",
+        "label": "Its own page"
+      }
+    ],
+    "keywords": [
+      "pet",
+      "companion",
+      "mascot",
+      "animation",
+      "cute"
+    ],
+    "category": "everyday"
+  }
+}
