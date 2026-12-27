@@ -90,7 +90,7 @@ export function createDragonStage({ canvas, seed, measure, caret, colors, still 
     const hadLogo = !!scene?.home
     scene = measure()
     if (!scene) return
-    if (hadLogo && !scene.home) { effects.quenchRing(); blaze = null; portal = 0 }
+    if (hadLogo && !scene.home) { effects.quenchLogo(); blaze = null; portal = 0 }
     base = clamp(scene.width / 430, 0.88, 1.15)
     const density = detail * Math.min(window.devicePixelRatio || 1, 2.25, Math.sqrt(MAX_CANVAS_PIXELS / (scene.width * scene.height || 1)))
     const width = Math.round(scene.width * density)
@@ -270,7 +270,7 @@ export function createDragonStage({ canvas, seed, measure, caret, colors, still 
     return scene.home
   }
 
-  /** Fire runs both ways round the logo from where it was hit, burns, and gutters out. */
+  /** Fire runs both ways round the logo from where it was hit, burns, and gutters out; so does the composer's edge. */
   function tendFires(dt) {
     if (blaze) {
       blaze.age += dt
@@ -278,10 +278,11 @@ export function createDragonStage({ canvas, seed, measure, caret, colors, still 
       const strength = clamp((11 - blaze.age) / 3, 0, 1)
       if (strength === 0 || !scene.home) blaze = null
       else {
-        for (let count = 125 * dt * strength * (0.4 + spread / 4); count > random(); count -= 1) {
+        blaze.strength = strength * clamp(blaze.age / 0.5, 0, 1)
+        for (let count = 160 * dt * strength * (0.3 + 0.7 * spread / Math.PI); count > random(); count -= 1) {
           const angle = blaze.from + (random() * 2 - 1) * spread
-          effects.lickRing(scene.home, angle, scene.home.size * (0.4 + random() * 0.09), base * (0.7 + strength * 0.4))
-          if (random() < 0.025) effects.ember({ x: scene.home.x + Math.cos(angle) * 34 * base, y: scene.home.y + Math.sin(angle) * 34 * base }, -Math.PI / 2, 70 * base, base)
+          effects.lickLogo(scene.home, angle)
+          if (random() < 0.035) effects.ember({ x: scene.home.x + Math.cos(angle) * 34 * base, y: scene.home.y + Math.sin(angle) * 34 * base }, -Math.PI / 2, 70 * base, base)
         }
       }
     }
@@ -690,11 +691,10 @@ export function createDragonStage({ canvas, seed, measure, caret, colors, still 
     })
     tendFires(dt)
     swayLogo(dt)
-    if (scene.home) effects.paintRingFire(dt, scene.home, -1, palette)
+    if (scene.home && effects.paintLogoFire(dt, scene.home, blaze?.strength ?? 0, palette)) maskBehindLogo(ctx, scene.home, logo.pose, { whole: true })
     effects.paint(dt, { palette, scale: base })
     if (body.length > 0) paintBody(at, expression)
     if (threading > 0 && scene.home) maskBehindLogo(ctx, scene.home, logo.pose)
-    if (scene.home) effects.paintRingFire(dt, scene.home, 1, palette)
     paintSleep(dt)
     if (firefly) effects.firefly(firefly, { palette, scale: base })
 

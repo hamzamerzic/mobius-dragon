@@ -2,7 +2,7 @@
   "id": "little-dragon",
   "package_id": "urn:uuid:f46c14a2-95d2-4bc3-b010-41de70e73cde",
   "name": "Möbius dragon",
-  "version": "0.3.2",
+  "version": "0.3.4",
   "description": "A small, dark, friendly dragon that keeps you company while you write a new chat.",
   "license": "MIT",
   "entry": "index.jsx",

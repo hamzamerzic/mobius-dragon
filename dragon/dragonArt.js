@@ -359,11 +359,11 @@ function drawTailFlaps(ctx, body, frames, { scale, palette, grown, open, curl })
 }
 
 /** Hides what is behind the logo: past its middle, on the right, everything has gone through the ring. */
-export function maskBehindLogo(ctx, { x, y, size, image }, { turn, scale }) {
+export function maskBehindLogo(ctx, { x, y, size, image }, { turn, scale }, { whole = false } = {}) {
   if (!image?.complete || !image.naturalWidth) return
   ctx.save()
   ctx.beginPath()
-  ctx.rect(x, y - size, size, size * 2)
+  ctx.rect(whole ? x - size : x, y - size, whole ? size * 2 : size, size * 2)
   ctx.clip()
   ctx.globalCompositeOperation = 'destination-out'
   ctx.translate(x, y)

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createDragonMind } from '../dragon/dragonMind.js'
-import { createDragonEffects } from '../dragon/dragonEffects.js'
 import { dragonPalette } from '../dragon/dragonPalette.js'
 import { createDragonStage } from '../dragon/dragonStage.js'
 
@@ -145,21 +144,32 @@ test('through erratic typing, resizing and petting it stays drawable and near th
   assert.deepEqual([...new Set(problems)].slice(0, 5), [])
 })
 
-test('when the logo goes, the fire on it goes too', t => {
-  let strokes = 0
-  const context = new Proxy({}, { get: (_, name) => () => { strokes += 1; if (String(name).endsWith('Gradient')) return { addColorStop() {} } }, set: () => true })
-  const saved = globalThis.document
-  globalThis.document = { createElement: () => ({ getContext: () => context }) }
-  t.after(() => { globalThis.document = saved })
-  const effects = createDragonEffects({ ctx: context, random: () => 0.5 })
-  const logo = { x: 210, y: 400, size: 76 }
-  const palette = dragonPalette({ accent: '#8b6cf7', text: '#ffffff', warm: '#d8922f' })
-  const drawn = () => { strokes = 0; for (const side of [-1, 1]) effects.paintRingFire(1 / 60, logo, side, palette); return strokes }
-  const unlit = drawn()
-  for (let angle = 0; angle < 6; angle += 1) effects.lickRing(logo, angle, 34, 1)
-  assert.ok(drawn() > unlit)
-  effects.quenchRing()
-  assert.equal(drawn(), unlit)
+test('the logo burns until it goes, and its fire goes with it', t => {
+  let stamps = 0 // everything drawn as an image: the fire, and the logo cut out of it
+  const context = new Proxy({}, {
+    get: (_, name) => (name === 'drawImage' ? () => { stamps += 1 } : String(name).endsWith('Gradient') ? () => ({ addColorStop() {} }) : () => {}),
+    set: () => true,
+  })
+  const globals = { window: { devicePixelRatio: 2 }, requestAnimationFrame: () => 1, cancelAnimationFrame: () => {}, document: { createElement: () => ({ getContext: () => context }) } }
+  const saved = Object.keys(globals).map(name => [name, globalThis[name]])
+  Object.assign(globalThis, globals)
+  t.after(() => { for (const [name, value] of saved) globalThis[name] = value })
+  let home = { x: 210, y: 400, size: 76 }
+  const stage = createDragonStage({
+    canvas: { getContext: () => context },
+    seed: 'a',
+    colors: () => dragonPalette({ accent: '#8b6cf7', text: '#ffffff', warm: '#d8922f' }),
+    measure: () => ({ width: 420, height: 800, floor: 750, perch: [58, 412], home }),
+    caret: () => null,
+  })
+  const drawn = seconds => { for (let left = seconds * 60; left > 0; left -= 1) { stamps = 0; stage.step(1 / 60) } return stamps }
+  stage.noticeText('', 'open fir')
+  assert.equal(drawn(4), 0)
+  stage.noticeText('open fir', 'open fire')
+  assert.ok(drawn(7) > 0, 'it still burns well after the breath that lit it')
+  home = null
+  stage.resize()
+  assert.equal(drawn(1), 0)
 })
 
 test('it feels something about the words, and gets over it', () => {

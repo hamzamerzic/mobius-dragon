@@ -4,12 +4,12 @@ import { fade } from './dragonPalette.js'
 export function createDragonEffects({ ctx, random }) {
   let bits = []
   let flames = [] // breath, sparks of it, and burning edges
-  let ringFlames = [] // the logo alight, painted around whatever flies through it
+  let logoFlames = [] // the logo alight, burning behind it
 
   const effects = {
-    clear() { bits = []; flames = []; ringFlames = [] },
+    clear() { bits = []; flames = []; logoFlames = [] },
     /** The logo is gone, and what burned on it. */
-    quenchRing() { ringFlames = [] },
+    quenchLogo() { logoFlames = [] },
 
     burst({ x, y }, { count, speed, color, size = 1.5, kind = 'spark', life = 0.6 }) {
       for (let index = 0; index < count; index += 1) {
@@ -55,24 +55,33 @@ export function createDragonEffects({ ctx, random }) {
     lick({ x, y }, scale, drift = { x: 0, y: 0 }) {
       flames.push({ x, y, vx: drift.x + (random() - 0.5) * 26 * scale, vy: drift.y - (50 + random() * 60) * scale, age: 0, life: 0.3 + random() * 0.3, size: (4 + random() * 6) * scale, rise: 120, glows: random() < 0.3 })
     },
-    lickRing({ x, y }, angle, radius, scale) {
-      const away = (18 + random() * 30) * scale
-      ringFlames.push({ x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius, vx: Math.cos(angle) * away, vy: Math.sin(angle) * away - 26 * scale, age: 0, life: 0.32 + random() * 0.32, size: (5 + random() * 5.5) * scale, rise: 130, glows: random() < 0.3 })
+    /** The breath's own fire, caught on the logo's ring at `angle`: it leaves the ring outwards, then streams up. */
+    lickLogo({ x, y, size }, angle) {
+      const unit = size / 76
+      const radius = size * (0.36 + random() * 0.09)
+      const [out, down] = [Math.cos(angle), Math.sin(angle)]
+      const top = Math.max(0, -down) // it burns longest and largest along the top
+      logoFlames.push({
+        x: x + out * radius, y: y + down * radius,
+        vx: out * (26 + random() * 22) * unit, vy: (down * 20 - 34 - random() * 26) * unit,
+        age: 0, life: 0.32 + random() * 0.28 + top * 0.16, size: (9 + random() * 7 + top * 5) * unit, rise: 130 * unit, glows: random() < 0.2,
+      })
     },
     ember({ x, y }, angle, pace, scale) {
       const turn = angle + (random() - 0.5) * 0.7
       bits.push({ kind: 'ember', color: '', x, y, vx: Math.cos(turn) * pace, vy: Math.sin(turn) * pace, age: 0, life: 0.7 + random() * 0.8, size: (0.9 + random() * 1.3) * scale })
     },
-    /** `half` is -1 for the side of the ring that is painted under the dragon, 1 for the side over it. */
-    paintRingFire(dt, { x, y }, half, palette) {
-      if (!ringFlames.length) return
-      if (half < 0) ringFlames = age(ringFlames, dt)
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(half < 0 ? x - 400 : x, y - 400, 400, 800)
-      ctx.clip()
-      burn(ringFlames, palette)
-      ctx.restore()
+    /** Paints the logo's fire and its glow, and says whether there was any: the logo is then cut out of it. */
+    paintLogoFire(dt, { x, y, size }, strength, palette) {
+      logoFlames = age(logoFlames, dt)
+      if (!logoFlames.length) return false
+      const [bed] = brushesOf(palette)
+      ctx.globalAlpha = 0.5 * strength
+      ctx.drawImage(bed, x - size * 0.75, y - size * 0.87, size * 1.5, size * 1.6)
+      ctx.globalAlpha = 1
+      for (const flame of logoFlames) flame.vx -= (flame.x - x) * 1.6 * dt // the flames draw together as they rise
+      burn(logoFlames, palette)
+      return true
     },
     /** A comic-strip mark that pops over its head. */
     mark({ x, y }, text, color, scale) { bits.push({ kind: 'text', text, color, x, y, vx: 0, vy: -14, age: 0, life: 0.9, size: 26 * scale }) },
